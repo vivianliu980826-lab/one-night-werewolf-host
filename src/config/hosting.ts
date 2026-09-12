@@ -1,0 +1,1 @@
+export const HOST_TRANSITION_DURATION_MS = 350
