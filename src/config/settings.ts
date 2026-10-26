@@ -11,7 +11,7 @@ export const DEFAULT_SETTINGS: HostSettings = {
   vibration: true,
   bgmEnabled: true,
   bgmVolume: 30,
-  selectedBgm: 'dark-night',
+  selectedBgm: 'moonlit-conversation',
   roleSoundEnabled: true,
   roleSoundVolume: 70,
 }

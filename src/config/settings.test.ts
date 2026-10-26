@@ -36,6 +36,15 @@ describe('V1.2.2 设置兼容', () => {
     expect(settings.hostVoiceVolume).toBe(100)
   })
 
+  it('新用户使用柔和 BGM，旧用户保留暗夜选择', () => {
+    expect(normalizeSettings(undefined).selectedBgm).toBe(
+      'moonlit-conversation',
+    )
+    expect(normalizeSettings({ selectedBgm: 'dark-night' }).selectedBgm).toBe(
+      'dark-night',
+    )
+  })
+
   it('主持模式和主持音量会校验并安全裁剪', () => {
     expect(
       normalizeSettings({ hostVoiceMode: 'tts', hostVoiceVolume: 67 }),

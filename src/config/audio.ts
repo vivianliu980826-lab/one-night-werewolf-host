@@ -12,6 +12,11 @@ export const ROLE_SOUND_ASSETS_READY = false
 // 音频文件由 public 提供；配置与页面解耦，后续可直接追加曲目。
 export const BACKGROUND_MUSIC: BackgroundMusicDefinition[] = [
   {
+    id: 'moonlit-conversation',
+    name: '月光漫谈',
+    src: publicAssetPath('audio/bgm/moonlit-conversation.wav'),
+  },
+  {
     id: 'dark-night',
     name: '暗夜',
     src: publicAssetPath('audio/bgm/dark-night.mp3'),
