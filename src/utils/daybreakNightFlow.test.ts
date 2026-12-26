@@ -245,18 +245,15 @@ describe('V2.0.1 哨兵与魔形女顺序', () => {
     expect(sentinelIndex).toBeLessThan(doppelgangerIndex)
   })
 
-  it('有哨兵时魔形女避开护盾牌，并组合原正式 MP3 与护盾提示', () => {
+  it('有哨兵时魔形女保持简洁台词，同时保留护盾规则状态', () => {
     const doppelganger = findStep(
       { sentinel: 1, doppelganger: 1 },
       'doppelganger',
     )
     expect(doppelganger?.introText).toBe(
-      '魔形女请睁眼，查看一名没有护盾的其他玩家身份牌。你现在成为该身份。',
+      '魔形女请睁眼，查看一名其他玩家的身份牌。你现在成为该身份。',
     )
-    expect(doppelganger?.introHostAudio).toEqual([
-      'doppelganger-intro',
-      'shield-rule',
-    ])
+    expect(doppelganger?.introHostAudio).toEqual(['doppelganger-intro'])
     expect(doppelganger?.modifiers).toContain('SHIELD_RULES_ACTIVE')
   })
 
@@ -268,12 +265,12 @@ describe('V2.0.1 哨兵与魔形女顺序', () => {
     expect(doppelganger?.introHostAudio).toEqual(['doppelganger-intro'])
   })
 
-  it('哨兵存在时魔形女立即行动明确遵守护盾限制', () => {
+  it('哨兵存在时魔形女立即行动无需重复护盾说明', () => {
     const immediate = findStep(
       { sentinel: 1, doppelganger: 1, robber: 1, drunk: 1 },
       'doppelganger-immediate-action',
     )
-    expect(immediate?.introText).toContain('有护盾的身份牌不能被查看或移动')
+    expect(immediate?.introText).not.toContain('护盾')
     expect(immediate?.introHostAudio).toEqual([
       'doppelganger-immediate-daybreak',
     ])
@@ -410,24 +407,25 @@ describe('哨兵护盾 modifier', () => {
     ).toBe(true)
   })
 
-  it('所有受护盾影响的主持步骤都提示避开护盾', () => {
-    const flow = generateNightFlow(shieldedSelection, 10)
-    const affected = [
-      'seer',
-      'mystic-wolf',
-      'paranormal-investigator',
-      'robber',
-      'witch',
-      'troublemaker',
-      'village-idiot',
-      'drunk',
-      'insomniac',
-      'revealer',
-      'curator',
-    ]
-    for (const id of affected) {
-      expect(flow.find((step) => step.id === id)?.introText).toContain('护盾')
-    }
+  it('所有角色组合中只有哨兵回合播报一次护盾规则（录音与 TTS）', () => {
+    const flow = generateNightFlow(allSelected, 10)
+    expect(flow[1].id).toBe('sentinel')
+    expect(flow.filter((step) => step.introText.includes('护盾')).map((step) => step.id))
+      .toEqual(['sentinel'])
+    expect(flow.flatMap((step) => step.introHostAudio ?? []).filter((id) => id === 'shield-rule'))
+      .toEqual(['shield-rule'])
+    expect(flow.filter((step) => step.introHostAudio?.includes('shield-rule')).map((step) => step.id))
+      .toEqual(['sentinel'])
+    expect(flow.every((step) => !step.outroText.includes('护盾'))).toBe(true)
+  })
+
+  it('没有哨兵时完全不播报护盾规则', () => {
+    const selection = { ...allSelected, sentinel: 0 }
+    const flow = generateNightFlow(selection, 10)
+    expect(flow.some((step) => step.id === 'sentinel')).toBe(false)
+    expect(flow.every((step) => !step.introText.includes('护盾'))).toBe(true)
+    expect(flow.every((step) => !step.introHostAudio?.includes('shield-rule'))).toBe(true)
+    expect(flow.every((step) => !step.modifiers?.includes('SHIELD_RULES_ACTIVE'))).toBe(true)
   })
 })
 
@@ -461,7 +459,7 @@ describe('魔形女与破晓角色', () => {
     const guidance = getDoppelgangerGuidance(selection)
 
     expect(immediate?.introText).toBe(
-      '如果你现在成为了需要立即行动的角色，请立即执行该角色的行动。有护盾的身份牌不能被查看或移动。',
+      '如果你现在成为了需要立即行动的角色，请立即执行该角色的行动。',
     )
     expect(immediate?.introHostAudio).toEqual([
       'doppelganger-immediate-daybreak',
