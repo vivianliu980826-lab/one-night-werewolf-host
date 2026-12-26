@@ -178,7 +178,7 @@ export const ROLES: RoleDefinition[] = [
     nightOrder: 10,
     wakesAtNight: true,
     defaultDuration: 4,
-    introText: '哨兵请睁眼。你可以给一名其他玩家的身份牌放置护盾。',
+    introText: '哨兵请睁眼。你可以给一名其他玩家的身份牌放置护盾。有护盾的身份牌不能被查看、移动或放置神器。',
     outroText: '哨兵请闭眼。',
     maxCount: 1,
     soundEffect: null,

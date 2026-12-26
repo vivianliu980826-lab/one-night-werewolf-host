@@ -26,7 +26,6 @@ interface StepHostAudio {
 }
 
 export interface HostAudioComposition {
-  shieldRule?: boolean
   extraCenterWolfOption?: boolean
 }
 
@@ -250,7 +249,7 @@ const ROLE_HOST_AUDIO: Partial<Record<RoleId, StepHostAudio>> = {
     intro: ['insomniac-intro'],
     outro: ['insomniac-outro'],
   },
-  sentinel: { intro: ['sentinel-intro'], outro: ['sentinel-outro'] },
+  sentinel: { intro: ['sentinel-intro', 'shield-rule'], outro: ['sentinel-outro'] },
   'alpha-wolf': {
     intro: ['alpha-wolf-intro'],
     outro: ['alpha-wolf-outro'],
@@ -324,7 +323,6 @@ function composeStepHostAudio(
   return {
     intro: [
       ...audio.intro,
-      ...(composition.shieldRule ? (['shield-rule'] as const) : []),
       ...(composition.extraCenterWolfOption
         ? (['extra-center-wolf-option'] as const)
         : []),
