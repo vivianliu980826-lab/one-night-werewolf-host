@@ -160,7 +160,6 @@ describe('正式主持音频配置', () => {
   })
 
   it.each([
-    ['sentinel', 'sentinel'],
     ['alpha-wolf', 'alpha-wolf'],
     ['mystic-wolf', 'mystic-wolf'],
     ['apprentice-seer', 'apprentice-seer'],
@@ -177,7 +176,18 @@ describe('正式主持音频配置', () => {
     expect(step?.outroHostAudio).toEqual([`${audioPrefix}-outro`])
   })
 
-  it('Seer + Sentinel + Alpha 按角色、护盾、额外中央牌顺序组合', () => {
+  it('哨兵开场播报护盾规则，且使用原有录音', () => {
+    const sentinel = generateNightFlow({ sentinel: 1 }, 10).find(
+      (step) => step.id === 'sentinel',
+    )
+    expect(sentinel?.introHostAudio).toEqual(['sentinel-intro', 'shield-rule'])
+    expect(sentinel?.outroHostAudio).toEqual(['sentinel-outro'])
+    expect(sentinel?.introText).toBe(
+      HOST_AUDIO['sentinel-intro'].fallbackText + HOST_AUDIO['shield-rule'].fallbackText,
+    )
+  })
+
+  it('Seer + Sentinel + Alpha 保留额外中央牌提示但不重复护盾规则', () => {
     const seer = generateNightFlow(
       { seer: 1, sentinel: 1, 'alpha-wolf': 1 },
       10,
@@ -185,7 +195,6 @@ describe('正式主持音频配置', () => {
 
     expect(seer?.introHostAudio).toEqual([
       'seer-intro',
-      'shield-rule',
       'extra-center-wolf-option',
     ])
     expect(seer?.outroHostAudio).toEqual(['seer-outro'])
@@ -206,15 +215,12 @@ describe('正式主持音频配置', () => {
     ])
   })
 
-  it('Doppelgänger + Sentinel 使用正常开场加护盾 segment', () => {
+  it('Doppelgänger + Sentinel 仍使用正常开场', () => {
     const doppelganger = generateNightFlow(
       { doppelganger: 1, sentinel: 1 },
       10,
     ).find((step) => step.id === 'doppelganger')
-    expect(doppelganger?.introHostAudio).toEqual([
-      'doppelganger-intro',
-      'shield-rule',
-    ])
+    expect(doppelganger?.introHostAudio).toEqual(['doppelganger-intro'])
   })
 
   it('Daybreak 魔形女立即行动只使用一个正式提示', () => {

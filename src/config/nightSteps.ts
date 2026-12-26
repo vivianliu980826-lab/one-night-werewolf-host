@@ -163,12 +163,7 @@ function wolfGroup(context: NightFlowContext): NightStep {
 export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
   {
     id: 'doppelganger', order: 20, condition: (c) => c.has('doppelganger'),
-    create: (c) => roleStep(c, 'doppelganger', {
-      introText: c.shieldActive
-        ? '魔形女请睁眼，查看一名没有护盾的其他玩家身份牌。你现在成为该身份。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'doppelganger'),
   },
   {
     id: 'doppelganger-immediate-action', order: 21, condition: (c) => c.has('doppelganger'),
@@ -180,11 +175,9 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
       )
       return conditionalStep(
         c, 'doppelganger-immediate-action', '魔形女行动',
-        c.shieldActive
-          ? '如果你现在成为了需要立即行动的角色，请立即执行该角色的行动。有护盾的身份牌不能被查看或移动。'
-          : c.hasDaybreakRole
-            ? '如果你现在成为了需要立即行动的角色，请立即执行该角色的行动。'
-            : '如果你是预言家、强盗、捣蛋鬼或酒鬼，请立即行动。',
+        c.hasDaybreakRole
+          ? '如果你现在成为了需要立即行动的角色，请立即执行该角色的行动。'
+          : '如果你是预言家、强盗、捣蛋鬼或酒鬼，请立即行动。',
         c.has('minion') ? '' : '魔形女请闭眼。', 8,
         c.hasDaybreakRole
           ? [
@@ -213,21 +206,11 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
   { id: 'werewolf-group', order: 30, condition: (c) => wolfIds.some(c.has), create: wolfGroup },
   {
     id: 'alpha-wolf', order: 40, condition: (c) => c.has('alpha-wolf'),
-    create: (c) => roleStep(c, 'alpha-wolf', {
-      introText: c.shieldActive
-        ? '阿尔法狼请睁眼。将中央狼人牌与一名没有护盾的其他非狼人玩家身份牌交换。不要查看。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'alpha-wolf'),
   },
   {
     id: 'mystic-wolf', order: 50, condition: (c) => c.has('mystic-wolf'),
-    create: (c) => roleStep(c, 'mystic-wolf', {
-      introText: c.shieldActive
-        ? '狼先知请睁眼。你可以查看一名没有护盾的其他玩家身份。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'mystic-wolf'),
   },
   {
     id: 'minion', order: 60, condition: (c) => c.has('minion'),
@@ -241,12 +224,9 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
   {
     id: 'seer', order: 80, condition: (c) => c.has('seer'),
     create: (c) => roleStep(c, 'seer', {
-      introText: c.shieldActive
-        ? `预言家请睁眼。查看一名没有护盾的玩家，或两张中央牌。${centerSuffix(c)}`
-        : c.extraCenterWolfActive
-          ? `预言家请睁眼。查看一名玩家，或两张中央牌。${centerSuffix(c)}`
-          : undefined,
-      shieldRule: c.shieldActive,
+      introText: c.extraCenterWolfActive
+        ? `预言家请睁眼。查看一名玩家，或两张中央牌。${centerSuffix(c)}`
+        : undefined,
       extraCenterWolfOption: c.extraCenterWolfActive,
     }),
   },
@@ -259,66 +239,39 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
   },
   {
     id: 'paranormal-investigator', order: 100, condition: (c) => c.has('paranormal-investigator'),
-    create: (c) => roleStep(c, 'paranormal-investigator', {
-      introText: c.shieldActive
-        ? '灵异侦探请睁眼。你最多可以依次查看两名没有护盾的不同玩家。看到狼人或皮匠时立即停止。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'paranormal-investigator'),
   },
   {
     id: 'robber', order: 110, condition: (c) => c.has('robber'),
-    create: (c) => roleStep(c, 'robber', {
-      introText: c.shieldActive
-        ? '强盗请睁眼。如果你的身份牌没有护盾，可以与一名没有护盾的玩家交换身份牌，并查看新身份。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'robber'),
   },
   {
     id: 'witch', order: 120, condition: (c) => c.has('witch'),
     create: (c) => roleStep(c, 'witch', {
-      introText: `女巫请睁眼。你可以查看一张中央牌；如果查看，必须与一名${c.shieldActive ? '没有护盾的' : ''}玩家身份牌交换。${centerSuffix(c)}`,
-      shieldRule: c.shieldActive,
+      introText: `女巫请睁眼。你可以查看一张中央牌；如果查看，必须与一名玩家的身份牌交换。${centerSuffix(c)}`,
       extraCenterWolfOption: c.extraCenterWolfActive,
     }),
   },
   {
     id: 'troublemaker', order: 130, condition: (c) => c.has('troublemaker'),
-    create: (c) => roleStep(c, 'troublemaker', {
-      introText: c.shieldActive
-        ? '捣蛋鬼请睁眼。交换另外两名没有护盾的玩家身份牌。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'troublemaker'),
   },
   {
     id: 'village-idiot', order: 140, condition: (c) => c.has('village-idiot'),
-    create: (c) => roleStep(c, 'village-idiot', {
-      introText: c.shieldActive
-        ? '村庄白痴请睁眼。你可以将除自己和有护盾牌外的玩家身份牌，全部向左或向右移动一位。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'village-idiot'),
   },
   {
     id: 'drunk', order: 150, condition: (c) => c.has('drunk'),
     create: (c) => roleStep(c, 'drunk', {
-      introText: c.shieldActive || c.extraCenterWolfActive
-        ? `酒鬼请睁眼。${c.shieldActive ? '如果你的身份牌没有护盾，' : ''}与一张中央牌交换，不要查看新牌。${centerSuffix(c)}`
+      introText: c.extraCenterWolfActive
+        ? `酒鬼请睁眼。与一张中央牌交换身份，不要查看新牌。${centerSuffix(c)}`
         : undefined,
-      shieldRule: c.shieldActive,
       extraCenterWolfOption: c.extraCenterWolfActive,
     }),
   },
   {
     id: 'insomniac', order: 160, condition: (c) => c.has('insomniac'),
-    create: (c) => roleStep(c, 'insomniac', {
-      introText: c.shieldActive
-        ? '失眠者请睁眼。如果你的身份牌没有护盾，查看自己现在的身份。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'insomniac'),
   },
   {
     id: 'doppelganger-insomniac-check', order: 161,
@@ -327,15 +280,12 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
       const audio = getConditionalHostAudio(
         'doppelganger-insomniac-check',
         c.selection,
-        { shieldRule: c.shieldActive },
       )
       return conditionalStep(
         c,
         'doppelganger-insomniac-check',
         '失眠魔形女',
-        c.shieldActive
-          ? '魔形女，如果你成为失眠者，且身份牌没有护盾，请睁眼查看自己现在的身份。'
-          : '魔形女，如果你成为失眠者，请睁眼查看自己现在的身份。',
+        '魔形女，如果你成为失眠者，请睁眼查看自己现在的身份。',
         '魔形女请闭眼。',
         4,
         audio.intro,
@@ -345,12 +295,7 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
   },
   {
     id: 'revealer', order: 170, condition: (c) => c.has('revealer'),
-    create: (c) => roleStep(c, 'revealer', {
-      introText: c.shieldActive
-        ? '揭密者请睁眼。你可以翻开一名没有护盾的其他玩家身份牌；如果是狼人或皮匠，请重新盖回。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'revealer'),
   },
   {
     id: 'doppelganger-revealer-check', order: 171,
@@ -359,13 +304,12 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
       const audio = getConditionalHostAudio(
         'doppelganger-revealer-check',
         c.selection,
-        { shieldRule: c.shieldActive },
       )
       return conditionalStep(
         c,
         'doppelganger-revealer-check',
         '揭密魔形女',
-        `魔形女，如果你查看的是揭密者，请睁眼。你可以翻开一张仍然面朝下${c.shieldActive ? '且没有护盾' : ''}的玩家身份牌。如果是狼人或皮匠，请重新盖回。`,
+        '魔形女，如果你查看的是揭密者，请睁眼。你可以翻开一张仍然面朝下的玩家身份牌。如果是狼人或皮匠，请重新盖回。',
         '魔形女请闭眼。',
         5,
         audio.intro,
@@ -375,12 +319,7 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
   },
   {
     id: 'curator', order: 180, condition: (c) => c.has('curator'),
-    create: (c) => roleStep(c, 'curator', {
-      introText: c.shieldActive
-        ? '监护人请睁眼。你可以随机选择一枚神器，面朝下放在一名没有护盾的玩家身份牌上。'
-        : undefined,
-      shieldRule: c.shieldActive,
-    }),
+    create: (c) => roleStep(c, 'curator'),
   },
   {
     id: 'doppelganger-curator-check', order: 181,
@@ -389,13 +328,12 @@ export const NIGHT_STEP_DEFINITIONS: NightStepDefinition[] = [
       const audio = getConditionalHostAudio(
         'doppelganger-curator-check',
         c.selection,
-        { shieldRule: c.shieldActive },
       )
       return conditionalStep(
         c,
         'doppelganger-curator-check',
         '监护魔形女',
-        `魔形女，如果你查看的是监护人，请睁眼。你可以随机放置一枚神器。不要放在已有神器${c.shieldActive ? '或有护盾' : ''}的身份牌上。`,
+        '魔形女，如果你查看的是监护人，请睁眼。你可以随机放置一枚神器。不要放在已有神器的身份牌上。',
         '魔形女请闭眼。',
         5,
         audio.intro,
